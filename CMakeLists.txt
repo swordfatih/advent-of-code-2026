@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 4.3)
 # Enable experimental standard library modules (CMake 4.3)
 set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "451f2fe2-a8a2-47c3-bc32-94786d8fc91b")
 
-project(starter LANGUAGES CXX)
+project(aoc_2026 LANGUAGES CXX)
 
 set(CMAKE_CXX_SCAN_FOR_MODULES ON)
 set(CMAKE_CXX_MODULE_STD ON)
@@ -40,22 +40,20 @@ endif()
 # ------------------------
 # Library
 # ------------------------
-file(GLOB_RECURSE cpp_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 file(GLOB_RECURSE module_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/modules/*.cppm")
 
 add_library(${PROJECT_NAME} STATIC)
 add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
 target_sources(${PROJECT_NAME}
-    PRIVATE ${cpp_sources}
     PUBLIC FILE_SET CXX_MODULES BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/modules" FILES ${module_sources}
 )
 
+
+target_compile_definitions(${PROJECT_NAME} PUBLIC PROJECT_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_26)
 target_compile_options(${PROJECT_NAME} PUBLIC -freflection)
 set_target_properties(${PROJECT_NAME} PROPERTIES CXX_MODULE_STD ON)
-
-target_include_directories(${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)
 
 target_link_libraries(${PROJECT_NAME}
     PRIVATE ${PROJECT_NAME}_config
