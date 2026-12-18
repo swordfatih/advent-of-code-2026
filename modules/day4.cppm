@@ -49,6 +49,26 @@ public:
         return pattern;
     }
 
+    /*
+    For this function, we try every possible pattern length from the minimum to the maximum.
+
+    Minimum pattern length is the amount of distinct letters in the barcode.
+    Maximum pattern is basically the size of the barcode.
+
+    For every pattern length candidate, we build an uncomplete pattern.
+    For example:
+        barcode="y??y?g"
+        pattern_length=2
+        pattern_candidate="yg" (for every letter we get their index modulo 2)
+
+    How do we know if this pattern_candidate is correct ?
+    Conditions:
+        - The candidate needs to have the exact amount of distinct letters as the barcode
+        - The candidate needs to have the exact amount of normalized letters as the barcode
+    
+    Edge cases:
+        - If the barcode has no distinct letters (only ????????) then it can be printed with only one instruction (any)
+    */
     std::uint64_t minimum_instructions_for_barcode(const std::string& barcode)
     {
         auto distinct_letters = distinct_letters_in_barcode(barcode);
@@ -63,16 +83,11 @@ public:
         {
             auto normalized_letters_for_barcode = normalized_letters_in_barcode(barcode, pattern_length);
 
-            auto uncompleted_pattern = get_uncompleted_pattern(normalized_letters_for_barcode, pattern_length);
-            auto normalized_letters_for_pattern = normalized_letters_in_barcode(uncompleted_pattern, pattern_length);
-            auto distinct_letters_for_uncompleted_pattern = distinct_letters_in_barcode(uncompleted_pattern);
+            auto pattern_candidate = get_uncompleted_pattern(normalized_letters_for_barcode, pattern_length);
+            auto normalized_letters_for_candidate = normalized_letters_in_barcode(pattern_candidate, pattern_length);
+            auto distinct_letters_for_candidate = distinct_letters_in_barcode(pattern_candidate);
 
-            if(normalized_letters_for_barcode.size() != normalized_letters_for_pattern.size())
-            {
-                continue;
-            }
-
-            if(distinct_letters_for_uncompleted_pattern.size() == distinct_letters.size())
+            if(normalized_letters_for_candidate.size() == normalized_letters_for_barcode.size() && distinct_letters_for_candidate.size() == distinct_letters.size())
             {
                 return pattern_length;
             }
